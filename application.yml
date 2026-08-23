@@ -5,6 +5,8 @@ server:
 logging:
   level:
     dev.lavalink.youtube.http.YoutubeOauth2Handler: INFO
+    lavalink.server.io.RequestLoggingFilter: WARN
+    lavalink.server.player.AudioLoaderRestHandler: WARN
 
 lavalink:
   plugins:

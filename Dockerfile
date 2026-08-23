@@ -24,15 +24,6 @@ FROM python:3.12-slim-bookworm@sha256:a116514e19457bcb7af7efe9c3dd0b9b71e85b3176
 
 ARG YOUTUBE_PLUGIN_VERSION=f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    JAVA_OPTS="-Xms128M -Xmx512M" \
-    LAVALINK_HOST=127.0.0.1 \
-    LAVALINK_PORT=2333 \
-    LAVALINK_PASSWORD=youshallnotpass \
-    LAVALINK_SECURED=false \
-    XDG_CACHE_HOME=/app/data/yt-cipher-cache
-
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates openjdk-17-jre-headless \
     && rm -rf /var/lib/apt/lists/* \
@@ -76,6 +67,16 @@ COPY --chown=flash105:flash105 docker/entrypoint.py /app/entrypoint.py
 COPY --chown=flash105:flash105 docker/healthcheck.py /app/healthcheck.py
 COPY LICENSE /usr/share/licenses/flash105/flash105-LICENSE
 COPY THIRD_PARTY_NOTICES.md /usr/share/licenses/flash105/THIRD_PARTY_NOTICES.md
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    JAVA_OPTS="-Xms64M -Xmx256M -XX:+UseSerialGC -XX:ActiveProcessorCount=2" \
+    NODE_OPTIONS="--max-old-space-size=96" \
+    LAVALINK_HOST=127.0.0.1 \
+    LAVALINK_PORT=2333 \
+    LAVALINK_PASSWORD=youshallnotpass \
+    LAVALINK_SECURED=false \
+    XDG_CACHE_HOME=/app/data/yt-cipher-cache
 
 VOLUME ["/app/data"]
 

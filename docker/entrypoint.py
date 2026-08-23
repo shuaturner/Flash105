@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -21,35 +22,37 @@ class ProcessSpec:
     environment: dict[str, str]
 
 
-PROCESS_SPECS = (
-    ProcessSpec(
-        name="yt-cipher",
-        command=("/usr/local/bin/node", "/opt/yt-cipher/dist/server.js"),
-        cwd="/opt/yt-cipher",
-        environment={
-            "HOST": "127.0.0.1",
-            "PORT": "8001",
-            "TMPDIR": "/app/data/yt-cipher-cache",
-        },
-    ),
-    ProcessSpec(
-        name="lavalink",
-        command=("/usr/bin/java", "-Xms128M", "-Xmx512M", "-jar", "/opt/Lavalink/Lavalink.jar"),
-        cwd="/opt/Lavalink",
-        environment={},
-    ),
-    ProcessSpec(
-        name="bot",
-        command=("/usr/local/bin/python", "/app/main.py"),
-        cwd="/app",
-        environment={
-            "LAVALINK_HOST": "127.0.0.1",
-            "LAVALINK_PORT": "2333",
-            "LAVALINK_PASSWORD": "youshallnotpass",
-            "LAVALINK_SECURED": "false",
-        },
-    ),
-)
+def process_specs() -> tuple[ProcessSpec, ...]:
+    java_options = tuple(shlex.split(os.getenv("JAVA_OPTS", "")))
+    return (
+        ProcessSpec(
+            name="yt-cipher",
+            command=("/usr/local/bin/node", "/opt/yt-cipher/dist/server.js"),
+            cwd="/opt/yt-cipher",
+            environment={
+                "HOST": "127.0.0.1",
+                "PORT": "8001",
+                "TMPDIR": "/app/data/yt-cipher-cache",
+            },
+        ),
+        ProcessSpec(
+            name="lavalink",
+            command=("/usr/bin/java", *java_options, "-jar", "/opt/Lavalink/Lavalink.jar"),
+            cwd="/opt/Lavalink",
+            environment={},
+        ),
+        ProcessSpec(
+            name="bot",
+            command=("/usr/local/bin/python", "/app/main.py"),
+            cwd="/app",
+            environment={
+                "LAVALINK_HOST": "127.0.0.1",
+                "LAVALINK_PORT": "2333",
+                "LAVALINK_PASSWORD": "youshallnotpass",
+                "LAVALINK_SECURED": "false",
+            },
+        ),
+    )
 
 
 def log_oauth_status() -> None:
@@ -127,7 +130,7 @@ def main() -> int:
 
     processes: dict[str, subprocess.Popen[bytes]] = {}
     try:
-        for spec in PROCESS_SPECS:
+        for spec in process_specs():
             processes[spec.name] = start_process(spec)
 
         while not stopping:
