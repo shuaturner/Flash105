@@ -43,7 +43,6 @@ Copy `.env.example` to `.env` and set:
 - `DISCORD_SERVER_ID`: optional, but recommended for immediate command sync to one server
 - `YOUTUBE_REFRESH_TOKEN`: recommended after completing the first-run OAuth flow
 - `LOG_LEVEL`: optional, defaults to `INFO`
-- `JAVA_OPTS`: advanced override for Lavalink memory/CPU tuning; the bundled low-resource default is suitable for a small number of simultaneous players
 
 The Lavalink connection is internal to the image and does not need user configuration. Keep `.env` private and never commit either token.
 

@@ -73,16 +73,6 @@
       <Mask>false</Mask>
       <Target>LOG_LEVEL</Target>
     </Variable>
-    <Variable>
-      <Name>Java Options</Name>
-      <Value>-Xms64M -Xmx256M -XX:+UseSerialGC -XX:ActiveProcessorCount=2</Value>
-      <Mode/>
-      <Type>Variable</Type>
-      <Display>advanced</Display>
-      <Required>false</Required>
-      <Mask>false</Mask>
-      <Target>JAVA_OPTS</Target>
-    </Variable>
   </Environment>
   <Labels/>
   <Config Name="Appdata" Target="/app/data" Default="/mnt/user/appdata/flash105" Mode="rw" Description="Persistent runtime configuration and cipher cache." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/flash105</Config>
@@ -90,5 +80,4 @@
   <Config Name="Discord Server ID" Target="DISCORD_SERVER_ID" Default="" Mode="" Description="Optional. Speeds up slash-command sync for one server." Type="Variable" Display="always" Required="false" Mask="false"> </Config>
   <Config Name="YouTube OAuth Refresh Token" Target="YOUTUBE_REFRESH_TOKEN" Default="" Mode="" Description="Recommended. Leave empty on first start, then open the container logs and follow the Google device-link instructions. Save the generated refresh token here and restart." Type="Variable" Display="always" Required="false" Mask="true"> </Config>
   <Config Name="Log Level" Target="LOG_LEVEL" Default="INFO" Mode="" Description="Logging verbosity for Flash105." Type="Variable" Display="advanced" Required="false" Mask="false"> </Config>
-  <Config Name="Java Options" Target="JAVA_OPTS" Default="-Xms64M -Xmx256M -XX:+UseSerialGC -XX:ActiveProcessorCount=2" Mode="" Description="Advanced Lavalink resource tuning. Increase -Xmx only when serving many simultaneous players." Type="Variable" Display="advanced" Required="false" Mask="false"> </Config>
 </Container>
