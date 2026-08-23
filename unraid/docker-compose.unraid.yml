@@ -1,14 +1,9 @@
 services:
-  lavalink:
-    image: shuaturner/flash105-lavalink:latest
-    container_name: lavalink
-    restart: unless-stopped
-
-  discord-music-bot:
+  flash105:
     image: shuaturner/flash105:latest
-    container_name: discord-music-bot
+    container_name: flash105
     restart: unless-stopped
-    depends_on:
-      - lavalink
     env_file:
-      - /mnt/user/appdata/discord-music-bot/bot/.env
+      - /mnt/user/appdata/flash105/.env
+    volumes:
+      - /mnt/user/appdata/flash105:/app/data

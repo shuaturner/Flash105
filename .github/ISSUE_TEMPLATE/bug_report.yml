@@ -36,7 +36,7 @@ body:
     id: logs
     attributes:
       label: Relevant logs
-      description: Paste bot and/or Lavalink logs here.
+      description: Paste relevant Flash105 logs here after removing all tokens.
       render: text
     validations:
       required: false

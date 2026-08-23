@@ -2,46 +2,26 @@
 
 ## Flash105
 
-Flash105 is a Discord music bot built with `discord.py` and Lavalink v4.
-
-It supports:
-
-- slash-command playback
-- YouTube search and direct YouTube URLs
-- Docker deployment
-- Unraid deployment
-
-### Containers
-
-This setup uses two containers:
-
-- `shuaturner/flash105:latest`
-- `shuaturner/flash105-lavalink:latest`
+Flash105 is a self-contained Discord music bot with YouTube search, direct URL playback, queues, and Discord playback controls. The bot, Lavalink, YouTube source plugin, and cipher service are included in one container.
 
 ### Requirements
 
 - a Discord bot token
-- a Lavalink container
+- an optional Discord server ID for faster command sync
+- a dedicated burner YouTube account for the first-run OAuth flow
 
-### Useful Links
+### Links
 
-- Docker Hub: https://hub.docker.com/r/shuaturner/flash105
-- Lavalink image: https://hub.docker.com/r/shuaturner/flash105-lavalink
-- GitHub: https://github.com/shuaturner/Flash105
+- [Docker Hub](https://hub.docker.com/r/shuaturner/flash105)
+- [GitHub](https://github.com/shuaturner/Flash105)
 
-### Common Setup Notes
+### Setup Notes
 
-- The bot container expects the Lavalink hostname to be `lavalink` by default.
-- If you install the containers separately, put both containers on the same user-defined Docker network.
-- If you rename the Lavalink container, set `LAVALINK_HOST` to match.
-- The bundled Lavalink image includes the config and YouTube plugin jar, so no Lavalink appdata mount is required.
+- Install only `shuaturner/flash105:latest`.
+- No host ports or companion containers are required.
+- Keep the `/app/data` appdata mapping so runtime settings persist.
+- Keep Discord and YouTube tokens private.
 
-### If You Need Help
+### Support Requests
 
-Please include:
-
-- your Unraid version
-- whether you used compose or manual container setup
-- your bot logs
-- your Lavalink logs
-- whether the issue is startup, voice join, or playback
+Please include the Unraid version, image tag, relevant Flash105 logs with tokens removed, and whether the issue affects startup, voice joining, track resolution, or audio playback.

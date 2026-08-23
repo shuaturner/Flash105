@@ -1,31 +1,23 @@
 # Community Applications Checklist
 
-Use this as the minimum checklist before trying to publish on Unraid Community Applications.
-
 ## Required
 
-- Host the template XML files on GitHub.
-- Create a dedicated Unraid forum support thread.
-- Keep installation and troubleshooting docs up to date.
-- Be ready to maintain the templates and respond to support requests.
+- Publish `shuaturner/flash105:latest` for `linux/amd64`.
+- Host `unraid/templates/discord-music-bot.xml` on GitHub.
+- Create a dedicated Unraid forum support thread and place its URL in the template.
+- Add a stable application icon URL.
+- Test a clean template installation and an update from the previous two-container release.
+- Keep installation, OAuth, and troubleshooting instructions current.
 
-## Recommended Structure
+## Submission Notes
 
-- Publish `unraid/templates/discord-music-bot.xml`
-- Publish `unraid/templates/lavalink.xml`
-- Reference the Docker Hub bot image: `shuaturner/flash105:latest`
-- Reference the bundled Lavalink image: `shuaturner/flash105-lavalink:latest`
+- Flash105 is now one self-contained container.
+- No ports need to be published.
+- `/mnt/user/appdata/flash105` persists runtime command settings and the cipher cache.
+- `DISCORD_TOKEN` and `YOUTUBE_REFRESH_TOKEN` are masked template variables.
+- A dedicated burner YouTube account is recommended for OAuth.
 
-## Suggested Submission Notes
+## References
 
-- The bot template depends on a Lavalink container.
-- If installed as separate templates, both containers should be placed on the same user-defined Docker network so the hostname `lavalink` resolves.
-- The Lavalink container should keep the container name `lavalink`, or the user must change `LAVALINK_HOST`.
-- The bundled Lavalink image includes `application.yml` and the YouTube plugin jar, so the template does not need appdata mounts.
-
-## Helpful Links
-
-- Unraid Community Applications docs:
-  - https://docs.unraid.net/unraid-os/using-unraid-to/run-docker-containers/community-applications/
-- Docker template XML schema thread:
-  - https://forums.unraid.net/topic/38619-docker-template-xml-schema/
+- [Unraid Community Applications](https://docs.unraid.net/unraid-os/using-unraid-to/run-docker-containers/community-applications/)
+- [Docker template XML schema](https://forums.unraid.net/topic/38619-docker-template-xml-schema/)

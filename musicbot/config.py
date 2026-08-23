@@ -48,7 +48,7 @@ def load_settings() -> Settings:
     server_value = os.getenv("DISCORD_SERVER_ID", "").strip()
     server_id = int(server_value) if server_value else None
 
-    lavalink_host = os.getenv("LAVALINK_HOST", "lavalink").strip() or "lavalink"
+    lavalink_host = os.getenv("LAVALINK_HOST", "127.0.0.1").strip() or "127.0.0.1"
     lavalink_port = int(os.getenv("LAVALINK_PORT", "2333").strip() or "2333")
     lavalink_password = os.getenv("LAVALINK_PASSWORD", "youshallnotpass").strip() or "youshallnotpass"
     lavalink_secured = os.getenv("LAVALINK_SECURED", "false").strip().lower() in {"1", "true", "yes", "on"}

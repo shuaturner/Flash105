@@ -11,7 +11,7 @@ Thanks for helping improve Flash105.
 ## Local Workflow
 
 1. Copy `.env.example` to `.env`
-2. Fill in your Discord bot token
+2. Fill in your Discord bot token and YouTube refresh token
 3. Start the stack:
 
 ```bash
@@ -28,7 +28,7 @@ docker compose logs -f
 
 ## Publishing Images
 
-The public image is `shuaturner/flash105:latest`.
+The public image is `shuaturner/flash105:latest`. It includes the bot, Lavalink, and the cipher service.
 
 GitHub Actions can publish it automatically when these repository secrets are configured under `Settings` > `Secrets and variables` > `Actions` > `Repository secrets`:
 
@@ -49,5 +49,5 @@ When reporting a bug, include:
 - what command you ran
 - what you expected
 - what happened instead
-- relevant bot or Lavalink logs
+- relevant Flash105 logs, with all tokens removed
 - whether the issue is local Docker, Docker Hub, or Unraid specific

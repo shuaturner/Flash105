@@ -45,8 +45,8 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Extract bot Docker metadata
-        id: bot-meta
+      - name: Extract Docker metadata
+        id: image-meta
         uses: docker/metadata-action@v6
         with:
           images: shuaturner/flash105
@@ -56,31 +56,11 @@ jobs:
             type=ref,event=tag
             type=sha
 
-      - name: Extract Lavalink Docker metadata
-        id: lavalink-meta
-        uses: docker/metadata-action@v6
-        with:
-          images: shuaturner/flash105-lavalink
-          tags: |
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=beta,enable=${{ github.ref == 'refs/heads/codex/beta-discord-ui-controls' }}
-            type=ref,event=tag
-            type=sha
-
-      - name: Build and push bot image
+      - name: Build and push image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: Dockerfile
           push: true
-          tags: ${{ steps.bot-meta.outputs.tags }}
-          labels: ${{ steps.bot-meta.outputs.labels }}
-
-      - name: Build and push Lavalink image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: Dockerfile.lavalink
-          push: true
-          tags: ${{ steps.lavalink-meta.outputs.tags }}
-          labels: ${{ steps.lavalink-meta.outputs.labels }}
+          tags: ${{ steps.image-meta.outputs.tags }}
+          labels: ${{ steps.image-meta.outputs.labels }}

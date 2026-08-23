@@ -1,11 +1,15 @@
 server:
   port: 2333
-  address: 0.0.0.0
+  address: 127.0.0.1
+
+logging:
+  level:
+    dev.lavalink.youtube.http.YoutubeOauth2Handler: INFO
 
 lavalink:
   plugins:
-    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.0"
-      snapshot: false
+    - dependency: "dev.lavalink.youtube:youtube-plugin:f45bbb7aebfcbc1c553769e04af6cd43afa8b7c3"
+      snapshot: true
   server:
     password: "youshallnotpass"
     sources:
@@ -25,7 +29,15 @@ plugins:
     allowDirectVideoIds: true
     allowDirectPlaylistIds: true
     clients:
-      - MUSIC
-      - ANDROID_VR
+      - TV
+      - TVHTML5_SIMPLY
+      - ANDROID_MUSIC
       - WEB
+      - MWEB
       - WEBEMBEDDED
+    oauth:
+      enabled: true
+      refreshToken: "${YOUTUBE_REFRESH_TOKEN:}"
+    remoteCipher:
+      url: "http://127.0.0.1:8001"
+      userAgent: "Flash105"
