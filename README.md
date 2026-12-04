@@ -54,8 +54,35 @@ YouTube may reject automated playback unless the source plugin is authenticated.
 2. Start Flash105 and open its logs with `docker compose logs -f flash105` or the Unraid **Logs** button.
 3. Open the Google device link printed in the `YOUTUBE OAUTH SETUP REQUIRED` section and enter the one-time verification code shown immediately afterward.
 4. Approve access using a dedicated burner YouTube account.
-5. Copy the generated refresh token from the logs into `YOUTUBE_REFRESH_TOKEN`.
+5. Save the generated refresh token with the interactive command below (input is hidden).
 6. Restart the container. Future starts will log `YouTube OAuth: refresh token configured.` instead of requesting another code.
+
+### Update OAuth after startup
+
+Run these commands from your Compose directory:
+
+```bash
+docker compose exec flash105 python -m musicbot.youtube_oauth set
+docker compose restart flash105
+```
+
+Paste the refresh token at the hidden prompt. It is stored in `/app/data/youtube-refresh-token`, in the existing data volume, and survives container recreation and image upgrades. No rebuild is needed to change the token once your image includes this command. Restarting interrupts playback.
+
+To authorize a different account or recover from an expired/revoked token:
+
+```bash
+docker compose exec flash105 python -m musicbot.youtube_oauth reset
+docker compose restart flash105
+docker compose logs --since 1m -f flash105
+```
+
+Follow the new Google link/code, then run `set` and restart again to persist the generated token. Reset deliberately ignores any old environment token.
+
+Use `python -m musicbot.youtube_oauth status` inside the container to check the saved configuration without printing the token. A saved override takes precedence over `YOUTUBE_REFRESH_TOKEN`; `python -m musicbot.youtube_oauth use-env` removes it, taking effect after a restart. Treat the token file and data backups as secrets.
+
+If you prefer `.env`, edit `YOUTUBE_REFRESH_TOKEN` and run `docker compose up -d --force-recreate flash105`. **`docker compose restart` does not reload `.env`.** Remove any saved override with `use-env` first.
+
+Existing installations must first install an image containing this feature: for a local build use `docker compose up --build -d`; for the published image, pull the updated release and recreate the container.
 
 The official plugin documentation explains the flow and its account-risk warning in [Using OAuth Tokens](https://github.com/lavalink-devs/youtube-source#using-oauth-tokens).
 
@@ -86,6 +113,8 @@ BOT_IMAGE=shuaturner/flash105:latest docker compose up -d
 Use the single template at `unraid/templates/discord-music-bot.xml`. Set the Discord token, optional server ID, and YouTube refresh token; the template persists runtime data at `/mnt/user/appdata/flash105`.
 
 No second container, custom Docker network, Lavalink config, plugin folder, or port mapping is required.
+
+For an existing Unraid container, open its **Console** and run `python -m musicbot.youtube_oauth set` (or `reset` to request a fresh Google code), then use **Restart**. The same `status` and `use-env` commands are available. When using the template's token field instead, run `use-env` first and **Apply** the template change so Unraid recreates the container with the new environment.
 
 ## Publishing
 

@@ -8,6 +8,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from musicbot.youtube_oauth import effective_token
+
 
 PID_DIR = Path("/tmp/flash105")
 SHUTDOWN_TIMEOUT_SECONDS = 20
@@ -62,8 +64,9 @@ def log_oauth_status() -> None:
     print("Flash105 will print a Google verification link and one-time code below.", flush=True)
     print("Open https://www.google.com/device and enter the displayed code.", flush=True)
     print("Use a dedicated burner YouTube account, not your primary account.", flush=True)
-    print("After approval, save the generated refresh token as YOUTUBE_REFRESH_TOKEN", flush=True)
-    print("and restart Flash105. Never share or commit that token.", flush=True)
+    print("After approval, save the generated refresh token using:", flush=True)
+    print("docker compose exec flash105 python -m musicbot.youtube_oauth set", flush=True)
+    print("Then restart Flash105. Never share or commit that token.", flush=True)
     print("=" * 68, flush=True)
 
 
@@ -110,6 +113,8 @@ def stop_processes(processes: dict[str, subprocess.Popen[bytes]]) -> None:
 
 
 def main() -> int:
+    # Persisted changes also override a stale token baked into the container environment.
+    os.environ["YOUTUBE_REFRESH_TOKEN"] = effective_token()
     PID_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     for pid_file in PID_DIR.glob("*.pid"):
         pid_file.unlink()
