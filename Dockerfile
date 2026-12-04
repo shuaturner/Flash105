@@ -13,7 +13,7 @@ ADD --checksum=sha256:b8973e1fc3c6410490fc04d1d9cd653636d17e137830f0c118f5c8a104
     /tmp/yt-cipher.tar.gz
 
 RUN tar --extract --gzip --file=/tmp/yt-cipher.tar.gz --strip-components=1 \
-    && npm pkg set overrides.body-parser=1.20.6 \
+    && npm pkg set overrides.body-parser=1.20.9 overrides.proxy-addr=2.0.8 overrides.qs=6.17.1 \
     && npm install --package-lock-only \
     && npm ci \
     && npm run build \
