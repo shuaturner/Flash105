@@ -12,11 +12,16 @@ ADD --checksum=sha256:b8973e1fc3c6410490fc04d1d9cd653636d17e137830f0c118f5c8a104
     https://github.com/Sagexdd/yt-cipher/archive/${YT_CIPHER_COMMIT}.tar.gz \
     /tmp/yt-cipher.tar.gz
 
+COPY docker/cipher/solvers.ts docker/cipher/test-solvers.mjs /tmp/cipher-fix/
+
 RUN tar --extract --gzip --file=/tmp/yt-cipher.tar.gz --strip-components=1 \
+    && cp /tmp/cipher-fix/solvers.ts src/ejs/yt/solver/solvers.ts \
+    && cp /tmp/cipher-fix/test-solvers.mjs test-solvers.mjs \
     && npm pkg set overrides.body-parser=1.20.9 overrides.proxy-addr=2.0.8 overrides.qs=6.17.1 \
     && npm install --package-lock-only \
     && npm ci \
     && npm run build \
+    && node test-solvers.mjs \
     && npm prune --omit=dev \
     && npm audit --omit=dev
 
@@ -76,6 +81,7 @@ COPY --chown=flash105:flash105 docker/entrypoint.py /app/entrypoint.py
 COPY --chown=flash105:flash105 docker/healthcheck.py /app/healthcheck.py
 COPY LICENSE /usr/share/licenses/flash105/flash105-LICENSE
 COPY THIRD_PARTY_NOTICES.md /usr/share/licenses/flash105/THIRD_PARTY_NOTICES.md
+COPY docker/cipher/LICENSE /usr/share/licenses/flash105/yt-dlp-ejs-LICENSE
 
 VOLUME ["/app/data"]
 
