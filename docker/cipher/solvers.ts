@@ -1,9 +1,10 @@
-import { type ESTree, parse } from "meriyah";
 import { generate } from "astring";
-import { extract } from "./nsig.js";
-import { setupNodes } from "./setup.js";
-import { generateArrowFunction, matchesStructure } from "../../utils.js";
+import { type ESTree, parse } from "meriyah";
+
 import type { DeepPartial } from "../../types.js";
+import { generateArrowFunction, matchesStructure } from "../../utils.js";
+import { extract, extractArray } from "./nsig.js";
+import { setupNodes } from "./setup.js";
 
 export function preprocessPlayer(data: string): string {
   const program = parse(data);
@@ -41,6 +42,7 @@ export function modifyPlayer(program: ESTree.Program) {
   const body = program.body;
 
   const block: ESTree.BlockStatement = (() => {
+    let block: ESTree.BlockStatement | null | undefined = null;
     switch (body.length) {
       case 1: {
         const func = body[0];
@@ -50,7 +52,7 @@ export function modifyPlayer(program: ESTree.Program) {
           func.expression.callee.type === "MemberExpression" &&
           func.expression.callee.object.type === "FunctionExpression"
         ) {
-          return func.expression.callee.object.body;
+          block = func.expression.callee.object.body;
         }
         break;
       }
@@ -61,15 +63,17 @@ export function modifyPlayer(program: ESTree.Program) {
           func.expression.type === "CallExpression" &&
           func.expression.callee.type === "FunctionExpression"
         ) {
-          const block = func.expression.callee.body;
+          block = func.expression.callee.body;
           // Skip `var window = this;`
-          block.body.splice(0, 1);
-          return block;
+          block?.body.splice(0, 1);
         }
         break;
       }
     }
-    throw "unexpected structure";
+    if (!block) {
+      throw "unexpected structure";
+    }
+    return block;
   })();
 
   const unpackedBody: ESTree.Statement[] = [];
@@ -86,17 +90,20 @@ export function modifyPlayer(program: ESTree.Program) {
     }
   }
 
-  const prototypeHelpers = findPrototypeHelpers(unpackedBody);
-  block.body = unpackedBody.filter((node: ESTree.Statement) => {
+  block.body = unpackedBody;
+  const prototypeHelpers = findPrototypeHelpers(block.body);
+  block.body = block.body.filter((node: ESTree.Statement) => {
     if (node.type === "ExpressionStatement") {
       if (node.expression.type === "CallExpression") {
         const call = node.expression;
-        return prototypeHelpers.some((identifier) => matchesStructure(call.callee, identifier));
+        return prototypeHelpers.some((identifier) =>
+          matchesStructure(call.callee, identifier),
+        );
       }
-      if (node.expression.type === "AssignmentExpression") {
-        return true;
-      }
-      return node.expression.type === "Literal";
+      return (
+        node.expression.type === "AssignmentExpression" ||
+        node.expression.type === "Literal"
+      );
     }
     return true;
   });
@@ -110,7 +117,8 @@ function findPrototypeHelpers(body: ESTree.Statement[]) {
     if (
       node.type !== "ExpressionStatement" ||
       node.expression.type !== "AssignmentExpression" ||
-      node.expression.right.type !== "FunctionExpression"
+      node.expression.right.type !== "FunctionExpression" ||
+      node.expression.left.type.endsWith("Pattern")
     ) {
       continue;
     }
@@ -123,7 +131,11 @@ function findPrototypeHelpers(body: ESTree.Statement[]) {
         line.expression.left.property.type === "Identifier" &&
         line.expression.left.property.name === "prototype"
       ) {
-        result.push(makePrototypeHelpersIdentifier(node.expression.left));
+        result.push(
+          makePrototypeHelpersIdentifier(
+            node.expression.left as ESTree.Expression,
+          ),
+        );
         break;
       }
     }
@@ -134,7 +146,7 @@ function findPrototypeHelpers(body: ESTree.Statement[]) {
 function makePrototypeHelpersIdentifier(
   member: ESTree.Expression | ESTree.PrivateIdentifier,
 ): DeepPartial<any> {
-  if (member.type === "MemberExpression") {
+  if (member.type === "MemberExpression" && member.object.type !== "Super") {
     const object = makePrototypeHelpersIdentifier(member.object);
     const property = makePrototypeHelpersIdentifier(member.property);
     if (!object || !property) {
@@ -162,8 +174,9 @@ export function getSolutions(
     n: [] as ESTree.ArrowFunctionExpression[],
     sig: [] as ESTree.ArrowFunctionExpression[],
   };
+  const pool = extractArray(statements);
   for (const statement of statements) {
-    const result = extract(statement);
+    const result = extract(statement, pool, statements);
     if (result) {
       found.n.push(
         makeSolver(result, {
@@ -218,6 +231,7 @@ function makeSolver(
     },
     async: false,
     expression: true,
+    generator: false,
   };
 }
 
